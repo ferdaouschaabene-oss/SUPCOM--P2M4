@@ -1,0 +1,2447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SUP'COM — Projet 4 : Système multi-agents catastrophes naturelles</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES & DESIGN TOKENS (Palette institutionnelle SUP'COM)
+       ========================================================================== */
+    :root {
+      --red: #c81d25;
+      --red-dark: #9e141b;
+      --red-soft: #fdf0f1;
+      --red-border: #f2c2c6;
+
+      --navy: #0f2544;
+      --navy-darker: #09172c;
+      --navy-secondary: #1c3d6e;
+      --navy-soft: #eef2f7;
+
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --border: #d7dee8;
+
+      --text-main: #142033;
+      --text-muted: #4b5870;
+      --text-light: #ffffff;
+      --text-on-dark-muted: #d1dae6;
+
+      --success: #157347;
+      --success-soft: #e8f5ee;
+      --success-border: #b6dfc8;
+
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --amber-border: #f6d58e;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(9, 23, 44, 0.06);
+      --shadow-md: 0 6px 20px rgba(9, 23, 44, 0.09);
+      --transition: 0.2s ease;
+
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      margin-top: 0;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+
+    p {
+      margin-top: 0;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--red);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ==========================================================================
+       3. EN-TÊTE TYPOGRAPHIQUE (STRICTEMENT SANS LOGO)
+       ========================================================================== */
+    .site-header {
+      background: linear-gradient(135deg, var(--navy-darker) 0%, var(--navy) 65%, var(--navy-secondary) 100%);
+      color: var(--text-light);
+      border-bottom: 4px solid var(--red);
+      padding: 2rem 0 1.75rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.35rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .institution-wordmark {
+      font-size: clamp(1.85rem, 3.2vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .institution-full {
+      font-size: 0.96rem;
+      color: var(--text-on-dark-muted);
+      font-weight: 400;
+    }
+
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.45rem;
+    }
+
+    .badge-sobre {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.26rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge-red {
+      background-color: var(--red);
+      color: #ffffff;
+    }
+
+    .badge-outline {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-quick-deposit {
+      background-color: var(--red);
+      color: #ffffff;
+      border: none;
+      padding: 0.72rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: background-color var(--transition), transform var(--transition);
+    }
+
+    .btn-quick-deposit:hover {
+      background-color: var(--red-dark);
+      transform: translateY(-1px);
+    }
+
+    .hero-title {
+      color: #ffffff;
+      font-size: clamp(1.35rem, 2.5vw, 2rem);
+      font-weight: 700;
+      margin: 0 0 0.65rem;
+      max-width: 980px;
+    }
+
+    .hero-summary {
+      color: var(--text-on-dark-muted);
+      font-size: 0.98rem;
+      margin: 0 0 1.2rem;
+      max-width: 900px;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      background-color: rgba(9, 23, 44, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1.15rem;
+      font-size: 0.88rem;
+    }
+
+    .meta-item strong {
+      color: #ffd7da;
+      font-weight: 700;
+      margin-right: 0.35rem;
+    }
+
+    /* ==========================================================================
+       4. NAVIGATION PAR ONGLETS ACCESSIBLES
+       ========================================================================== */
+    .tabs-bar {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tablist {
+      display: flex;
+      gap: 0.25rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding-top: 0.35rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.9rem 1.2rem;
+      white-space: nowrap;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      transition: color var(--transition), background-color var(--transition), border-color var(--transition);
+    }
+
+    .tab-btn:hover {
+      color: var(--navy);
+      background-color: var(--navy-soft);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--red);
+      border-bottom-color: var(--red);
+      background-color: transparent;
+    }
+
+    /* ==========================================================================
+       5. LAYOUT PRINCIPAL & CARTES
+       ========================================================================== */
+    main {
+      padding: 2rem 0 3.5rem;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 1rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 2px solid var(--navy-soft);
+    }
+
+    .accent-bar {
+      display: inline-block;
+      width: 5px;
+      height: 1.2rem;
+      background-color: var(--red);
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .expected-box {
+      background: linear-gradient(90deg, var(--red-soft) 0%, #ffffff 100%);
+      border: 1px solid var(--red-border);
+      border-left: 5px solid var(--red);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .expected-box h3 {
+      color: var(--red-dark);
+      font-size: 0.96rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.45rem;
+    }
+
+    .expected-box p {
+      margin: 0;
+      color: var(--navy-darker);
+      font-weight: 600;
+    }
+
+    .hitl-callout {
+      margin-top: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: var(--navy);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Cartes Bases de données */
+    .dataset-card {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+    }
+
+    .dataset-card:nth-child(2) {
+      border-top-color: var(--red);
+    }
+
+    .dataset-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background-color: var(--navy-soft);
+      color: var(--navy);
+      margin-bottom: 0.45rem;
+    }
+
+    .dataset-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .dataset-card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    /* ==========================================================================
+       6. SCHÉMA INTERACTIF DES 5 AGENTS ORCHESTRÉS PAR LANGGRAPH
+       ========================================================================== */
+    .arch-wrapper {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .arch-orchestrator-banner {
+      background: linear-gradient(90deg, var(--navy-darker), var(--navy-secondary));
+      color: #ffffff;
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 1rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.03em;
+      margin-bottom: 1.1rem;
+    }
+
+    .agents-flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.7rem;
+      align-items: stretch;
+    }
+
+    .agent-node {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      background-color: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 0.85rem;
+      transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition), background-color var(--transition);
+    }
+
+    .agent-node:hover {
+      border-color: var(--navy-secondary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .agent-node[aria-pressed="true"] {
+      border-color: var(--red);
+      background-color: var(--red-soft);
+      box-shadow: 0 0 0 3px rgba(200, 29, 37, 0.14);
+    }
+
+    .agent-step-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      background-color: var(--navy);
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+
+    .agent-node[aria-pressed="true"] .agent-step-badge {
+      background-color: var(--red);
+    }
+
+    .agent-node-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy-darker);
+      margin-bottom: 0.25rem;
+      line-height: 1.25;
+    }
+
+    .agent-node-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .arch-secondary-flow {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.84rem;
+    }
+
+    .flow-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .flow-chip.is-hitl {
+      border-color: var(--success-border);
+      background-color: var(--success-soft);
+      color: var(--success);
+    }
+
+    .agent-detail-panel {
+      margin-top: 1.15rem;
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--red);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.3rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .agent-detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .agent-detail-header h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--navy-darker);
+    }
+
+    .agent-io-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.85rem;
+    }
+
+    .agent-io-box {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      font-size: 0.88rem;
+    }
+
+    .agent-io-box strong {
+      display: block;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--navy);
+      margin-bottom: 0.25rem;
+    }
+
+    /* ==========================================================================
+       7. MÉTHODOLOGIE (7 ÉTAPES + FILTRES)
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .filter-btn {
+      background-color: var(--navy-soft);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.45rem 0.95rem;
+      font-size: 0.87rem;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .filter-btn:hover {
+      background-color: #dde5f0;
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background-color: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .method-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .method-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.95rem;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.15rem;
+    }
+
+    .method-item[hidden] {
+      display: none;
+    }
+
+    .method-num {
+      flex-shrink: 0;
+      width: 1.95rem;
+      height: 1.95rem;
+      border-radius: 50%;
+      background-color: var(--navy);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.1rem;
+    }
+
+    .method-body {
+      flex: 1;
+    }
+
+    .method-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .method-top strong {
+      color: var(--navy-darker);
+      font-size: 0.98rem;
+    }
+
+    .phase-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.18rem 0.58rem;
+      border-radius: 999px;
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--navy);
+    }
+
+    .method-body p {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       8. ONGLET 2 : ÉCHÉANCES & TIMELINE
+       ========================================================================== */
+    .progress-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background-color: var(--navy-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy), var(--red));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-dates {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 0 2rem;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 0.65rem;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      width: 3px;
+      background-color: var(--border);
+    }
+
+    .timeline-item {
+      position: relative;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.05rem 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .timeline-item.is-final {
+      background-color: var(--red-soft);
+      border-color: var(--red-border);
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -1.8rem;
+      top: 1.25rem;
+      width: 0.95rem;
+      height: 0.95rem;
+      border-radius: 50%;
+      background-color: var(--navy);
+      border: 3px solid var(--bg-card);
+      box-shadow: 0 0 0 2px var(--navy);
+    }
+
+    .timeline-item.is-final .timeline-dot {
+      background-color: var(--red);
+      box-shadow: 0 0 0 2px var(--red);
+    }
+
+    .timeline-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .timeline-date {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .timeline-item.is-final .timeline-date {
+      color: var(--red-dark);
+    }
+
+    .status-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.62rem;
+      border-radius: 999px;
+    }
+
+    .status-done {
+      background-color: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-active {
+      background-color: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .status-upcoming {
+      background-color: var(--navy-soft);
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+
+    .timeline-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--navy-darker);
+      margin-bottom: 0.25rem;
+    }
+
+    .timeline-desc {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       9. TABLEAUX, BARÈME & GRILLE INTERACTIVE
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.85rem 0.95rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    thead th {
+      background-color: var(--navy);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tfoot td {
+      background-color: var(--navy-soft);
+      font-weight: 700;
+      color: var(--navy-darker);
+      border-top: 2px solid var(--navy);
+      border-bottom: none;
+    }
+
+    .num-col {
+      text-align: center;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .bars-list {
+      display: grid;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      font-size: 0.92rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .bar-row-pts {
+      font-weight: 700;
+      color: var(--red);
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      height: 10px;
+      background-color: var(--navy-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy), var(--red));
+      border-radius: 999px;
+    }
+
+    /* Simulateur d'auto-évaluation */
+    .sim-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      background-color: var(--navy-soft);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--navy);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .sim-score-display {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--navy-darker);
+      font-family: var(--font-mono);
+    }
+
+    .sim-score-display span {
+      color: var(--red);
+    }
+
+    .rubric-cell {
+      padding: 0;
+    }
+
+    .rubric-btn {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 82px;
+      text-align: left;
+      background: transparent;
+      border: 2px solid transparent;
+      padding: 0.75rem 0.8rem;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      line-height: 1.45;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .rubric-btn:hover {
+      background-color: var(--navy-soft);
+    }
+
+    .rubric-btn[aria-pressed="true"] {
+      background-color: var(--success-soft);
+      border-color: var(--success);
+      color: var(--navy-darker);
+    }
+
+    .rubric-btn-pts {
+      display: inline-block;
+      margin-top: 0.4rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--navy);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+    }
+
+    .rubric-btn[aria-pressed="true"] .rubric-btn-pts {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .lvl-head-0 { border-top: 3px solid var(--red); }
+    .lvl-head-1 { border-top: 3px solid var(--amber); }
+    .lvl-head-2 { border-top: 3px solid #2563eb; }
+    .lvl-head-3 { border-top: 3px solid var(--success); }
+
+    /* ==========================================================================
+       10. ONGLET 4 : COMPTE À REBOURS, DÉPÔT, NOMMAGE & CHECKLIST
+       ========================================================================== */
+    .countdown-box {
+      background: linear-gradient(135deg, var(--navy-darker), var(--navy));
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.5rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .countdown-box.is-closed {
+      background: linear-gradient(135deg, #5a0b10, var(--red-dark));
+    }
+
+    .countdown-pill {
+      display: inline-block;
+      padding: 0.28rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      margin-bottom: 0.75rem;
+    }
+
+    .countdown-box.is-closed .countdown-pill {
+      background-color: #ffffff;
+      color: var(--red-dark);
+    }
+
+    .countdown-title {
+      color: #ffffff;
+      font-size: 1.25rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(70px, 130px));
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .countdown-grid[hidden] {
+      display: none;
+    }
+
+    .cd-unit {
+      background-color: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 0.5rem;
+    }
+
+    .cd-value {
+      display: block;
+      font-size: clamp(1.6rem, 4vw, 2.35rem);
+      font-weight: 800;
+      font-family: var(--font-mono);
+      line-height: 1.1;
+    }
+
+    .cd-label {
+      display: block;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-on-dark-muted);
+      margin-top: 0.35rem;
+    }
+
+    .countdown-note {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-on-dark-muted);
+    }
+
+    .closed-message {
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      max-width: 620px;
+      margin: 0 auto 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .closed-message[hidden] {
+      display: none;
+    }
+
+    .url-display {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      word-break: break-all;
+      color: var(--navy-darker);
+      margin: 0.75rem 0 1rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--red);
+      color: #ffffff;
+      text-decoration: none;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.78rem 1.3rem;
+      font-size: 0.94rem;
+      font-weight: 700;
+      transition: background-color var(--transition);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--red-dark);
+    }
+
+    .btn-primary.is-late {
+      background-color: var(--amber);
+    }
+
+    .btn-primary:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--navy-soft);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.74rem 1.15rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background-color var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background-color: #dde5f0;
+    }
+
+    .alert-box {
+      background-color: var(--red-soft);
+      border: 1px solid var(--red-border);
+      border-left: 5px solid var(--red);
+      color: var(--red-dark);
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .static-note {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin: 0.95rem 0 0;
+    }
+
+    /* Générateur de noms de fichiers */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-field {
+      flex: 1 1 260px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.35rem;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(15, 37, 68, 0.14);
+    }
+
+    .file-list {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .file-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.95rem;
+    }
+
+    .file-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.15rem;
+    }
+
+    .file-code {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--navy-darker);
+      word-break: break-all;
+    }
+
+    .btn-copy-xs {
+      background-color: var(--navy);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.42rem 0.82rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .btn-copy-xs:hover {
+      background-color: var(--navy-secondary);
+    }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0.9rem 0 0;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.95rem;
+    }
+
+    .checklist-item.is-checked {
+      background-color: var(--success-soft);
+      border-color: var(--success-border);
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin-top: 0.18rem;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checklist-item label {
+      flex: 1;
+      cursor: pointer;
+      font-size: 0.93rem;
+    }
+
+    .checklist-item.is-checked label {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .checklist-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background-color: var(--navy-darker);
+      color: #ffffff;
+      border-left: 4px solid var(--red);
+      padding: 0.78rem 1.15rem;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--bg-card);
+      padding: 1.5rem 0;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer p {
+      margin: 0.2rem 0;
+    }
+
+    /* ==========================================================================
+       11. RESPONSIVE
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .agents-flow {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .agents-flow {
+        grid-template-columns: 1fr;
+      }
+      .countdown-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .card {
+        padding: 1.15rem;
+      }
+      .site-header {
+        padding: 1.5rem 0 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- En-tête typographique pure (sans logo) -->
+  <header class="site-header" id="site-header"></header>
+
+  <!-- Navigation par onglets accessibles -->
+  <nav class="tabs-bar" aria-label="Sections du projet">
+    <div class="container">
+      <div class="tablist" role="tablist" id="tablist"></div>
+    </div>
+  </nav>
+
+  <!-- Contenu des 4 onglets -->
+  <main class="container">
+    <section id="panel-presentation" class="tab-panel" role="tabpanel" aria-labelledby="tab-presentation"></section>
+    <section id="panel-echeances" class="tab-panel" role="tabpanel" aria-labelledby="tab-echeances" hidden></section>
+    <section id="panel-bareme" class="tab-panel" role="tabpanel" aria-labelledby="tab-bareme" hidden></section>
+    <section id="panel-depot" class="tab-panel" role="tabpanel" aria-labelledby="tab-depot" hidden></section>
+  </main>
+
+  <!-- Pied de page -->
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <!-- Toast de notification non bloquant -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURATION CENTRALISÉE UNIQUE (Strictement sans propriété de logo)
+       ========================================================================== */
+    const CONFIG = {
+      institution: "SUP'COM",
+      institutionFull: "École Supérieure des Communications de Tunis",
+      level: "2ème Année Ingénieur",
+      projectCode: "P4",
+      projectLabel: "Projet 4",
+      title: "Système multi-agents intelligent pour la surveillance et la gestion des catastrophes naturelles par imagerie satellitaire",
+      shortSummary: "Plateforme multi-agents (LangGraph, SAM 2, VLM) pour détecter les dommages avant/après catastrophe, hiérarchiser les interventions et produire des rapports soumis à validation humaine.",
+      startDate: "2026-12-29T00:00:00+01:00",
+      deadline: "2027-05-29T23:59:59+01:00",
+      deadlineDisplay: "Avant le 30 mai 2027 (au plus tard le 29 mai 2027 à 23h59, heure de Tunis)",
+      depositUrl: "https://drive.google.com/drive/folders/1AFfN3wis_ZRbmnUIjiR0MR6z5OcBNccf",
+      context: "Les catastrophes naturelles, notamment les inondations, les séismes et les événements météorologiques extrêmes, nécessitent une analyse rapide des zones affectées afin de faciliter l'organisation des interventions. Les images satellitaires permettent d'observer les dommages sur de vastes territoires, mais leur exploitation exige souvent plusieurs étapes de traitement et d'interprétation. Les avancées récentes des systèmes multi-agents et des modèles multimodaux permettent de concevoir des architectures dans lesquelles plusieurs agents intelligents collaborent pour analyser les images, identifier les dommages et proposer des priorités d'intervention.",
+      objective: "Développer une plateforme multi-agents intelligente capable d'analyser automatiquement des images satellitaires acquises avant et après une catastrophe naturelle. Le système devra détecter les zones affectées, identifier les dommages, évaluer leur gravité et proposer une hiérarchisation des zones nécessitant une intervention. L'architecture reposera sur la collaboration d'agents IA spécialisés dans l'analyse visuelle, l'interprétation géospatiale, l'évaluation des risques et la génération de rapports.",
+      expectedResult: "Un prototype de plateforme multi-agents de surveillance des catastrophes naturelles, capable de produire automatiquement des cartes de dommages, des rapports de situation et des recommandations d'intervention soumises à validation humaine.",
+      datasets: [
+        {
+          name: "xBD",
+          category: "Dommages aux bâtiments",
+          description: "Analyse des dommages aux bâtiments (imagerie satellitaire avant/après catastrophe, évaluation de la sévérité des dégâts)."
+        },
+        {
+          name: "Sen1Floods11",
+          category: "Zones inondées",
+          description: "Détection des zones inondées (imagerie satellitaire dédiée à la cartographie des inondations)."
+        }
+      ],
+      agents: [
+        {
+          id: "perception",
+          step: "Agent 1",
+          name: "Agent de perception",
+          shortHint: "Images avant/après & dommages",
+          role: "Analyse les images satellitaires et détecte les dommages.",
+          inputs: "Images satellitaires avant/après, masques SAM 2 / modèles de segmentation spécialisés.",
+          outputs: "Détections localisées et régions endommagées."
+        },
+        {
+          id: "geospatial",
+          step: "Agent 2",
+          name: "Agent géospatial",
+          shortHint: "Localisation & cartographie",
+          role: "Localise et cartographie les zones affectées.",
+          inputs: "Régions détectées et métadonnées spatiales.",
+          outputs: "Couches et emprises cartographiques des zones sinistrées."
+        },
+        {
+          id: "evaluation",
+          step: "Agent 3",
+          name: "Agent d'évaluation",
+          shortHint: "Gravité des dommages",
+          role: "Estime la gravité des dommages à partir des résultats de vision.",
+          inputs: "Sorties visuelles (perception) et géospatiales.",
+          outputs: "Scores et niveaux de gravité structurés."
+        },
+        {
+          id: "decisionnel",
+          step: "Agent 4",
+          name: "Agent décisionnel",
+          shortHint: "Priorisation & recommandations",
+          role: "Propose une priorisation des zones selon des critères prédéfinis.",
+          inputs: "Niveaux de gravité et zones cartographiées.",
+          outputs: "Classement des priorités et recommandations d'intervention."
+        },
+        {
+          id: "synthese",
+          step: "Agent 5",
+          name: "Agent de synthèse",
+          shortHint: "Rapports, VLM & validation",
+          role: "Génère des rapports et des cartes de situation (avec appui VLM et soumission à validation humaine).",
+          inputs: "Bilans structurés produits par les quatre autres agents.",
+          outputs: "Rapport de situation complet et carte synthétique prêts pour validation humaine."
+        }
+      ],
+      methodology: [
+        {
+          num: 1,
+          phase: "data",
+          phaseLabel: "Données & Vision",
+          title: "Préparation des données",
+          detail: "Exploiter xBD pour l'analyse des dommages aux bâtiments et Sen1Floods11 pour la détection des zones inondées."
+        },
+        {
+          num: 2,
+          phase: "data",
+          phaseLabel: "Données & Vision",
+          title: "Détection et segmentation",
+          detail: "Utiliser SAM 2, associé à des modèles de segmentation spécialisés, pour identifier les régions affectées."
+        },
+        {
+          num: 3,
+          phase: "agents",
+          phaseLabel: "Multi-agents & IA",
+          title: "Conception de l'architecture multi-agents",
+          detail: "Concevoir et spécialiser les 5 agents collaboratifs (perception, géospatial, évaluation, décisionnel, synthèse)."
+        },
+        {
+          num: 4,
+          phase: "agents",
+          phaseLabel: "Multi-agents & IA",
+          title: "Orchestration des agents",
+          detail: "Utiliser LangGraph pour organiser les échanges d'informations et coordonner les différentes tâches."
+        },
+        {
+          num: 5,
+          phase: "agents",
+          phaseLabel: "Multi-agents & IA",
+          title: "Intégration multimodale",
+          detail: "Exploiter un VLM pour faciliter l'interprétation des résultats et la production de synthèses."
+        },
+        {
+          num: 6,
+          phase: "eval",
+          phaseLabel: "Évaluation & Interface",
+          title: "Évaluation",
+          detail: "Mesurer la précision de la détection des dommages, la cohérence des priorités proposées et le temps de traitement."
+        },
+        {
+          num: 7,
+          phase: "eval",
+          phaseLabel: "Évaluation & Interface",
+          title: "Développement d'une interface",
+          detail: "Créer un tableau de bord présentant les zones sinistrées, les dommages détectés et les recommandations d'intervention."
+        }
+      ],
+      milestones: [
+        {
+          date: "2027-01-31",
+          displayDate: "31 janvier 2027",
+          title: "Cadrage & préparation des données",
+          deliverable: "Prise en main de xBD et Sen1Floods11, alignement avant/après catastrophe, splits d'entraînement/validation."
+        },
+        {
+          date: "2027-02-28",
+          displayDate: "28 février 2027",
+          title: "Détection & segmentation des zones affectées",
+          deliverable: "Pipeline SAM 2 couplé à des modèles de segmentation spécialisés et premiers masques de dommages."
+        },
+        {
+          date: "2027-03-31",
+          displayDate: "31 mars 2027",
+          title: "Architecture multi-agents & orchestration LangGraph",
+          deliverable: "Implémentation des 5 agents spécialisés, définition de l'état partagé et des transitions dans LangGraph."
+        },
+        {
+          date: "2027-04-30",
+          displayDate: "30 avril 2027",
+          title: "Intégration VLM & évaluation expérimentale",
+          deliverable: "Enrichissement multimodal, mesure de précision, cohérence des priorités et temps de traitement."
+        },
+        {
+          date: "2027-05-29",
+          displayDate: "29 mai 2027 (23h59)",
+          title: "Tableau de bord, rapports & dépôt final",
+          isFinal: true,
+          deliverable: "Interface de visualisation avec validation humaine, rapport final PDF, code et présentation déposés avant le 30 mai 2027."
+        }
+      ],
+      grading: [
+        { id: "c1", label: "Données (xBD, Sen1Floods11) & Segmentation (SAM 2)", points: 4 },
+        { id: "c2", label: "Architecture multi-agents (5 agents) & Orchestration LangGraph", points: 6 },
+        { id: "c3", label: "Intégration multimodale (VLM) & Synthèses", points: 3 },
+        { id: "c4", label: "Évaluation (précision, cohérence des priorités, latence)", points: 3 },
+        { id: "c5", label: "Tableau de bord, validation humaine & Qualité des livrables", points: 4 }
+      ],
+      rubric: [
+        {
+          criterionId: "c1",
+          levels: [
+            { label: "Insuffisant", ratio: 0.25, desc: "Datasets incomplets, fuites de données possibles ou masques SAM 2 non exploitables." },
+            { label: "En cours", ratio: 0.5, desc: "Préparation partielle de xBD ou Sen1Floods11 ; segmentation basique sans couplage spécialisé." },
+            { label: "Satisfaisant", ratio: 0.75, desc: "Données alignées avant/après, splits rigoureux et pipeline SAM 2 + segmentation fonctionnel." },
+            { label: "Exemplaire", ratio: 1, desc: "Pipeline reproductible, gestion fine des deux datasets et segmentation précise des dommages/inondations." }
+          ]
+        },
+        {
+          criterionId: "c2",
+          levels: [
+            { label: "Insuffisant", ratio: 0.25, desc: "Architecture monolithique ou coordination LangGraph non opérationnelle." },
+            { label: "En cours", ratio: 0.5, desc: "Agents partiellement spécialisés avec échanges d'état incomplets ou rigides." },
+            { label: "Satisfaisant", ratio: 0.75, desc: "Les 5 agents collaborent via un graphe LangGraph clair et un état partagé structuré." },
+            { label: "Exemplaire", ratio: 1, desc: "Orchestration LangGraph robuste, gestion d'erreurs, traçabilité des transitions et modularité exemplaire." }
+          ]
+        },
+        {
+          criterionId: "c3",
+          levels: [
+            { label: "Insuffisant", ratio: 0.25, desc: "Absence d'intégration VLM ou synthèses textuelles incohérentes." },
+            { label: "En cours", ratio: 0.5, desc: "Utilisation basique du VLM avec interprétation limitée des résultats visuels." },
+            { label: "Satisfaisant", ratio: 0.75, desc: "VLM correctement intégré pour appuyer l'interprétation et générer des synthèses claires." },
+            { label: "Exemplaire", ratio: 1, desc: "Synthèses multimodales précises, structurées et fidèles aux cartes de dommages produites." }
+          ]
+        },
+        {
+          criterionId: "c4",
+          levels: [
+            { label: "Insuffisant", ratio: 0.25, desc: "Évaluation absente ou purement qualitative sans métriques chiffrées." },
+            { label: "En cours", ratio: 0.5, desc: "Mesure partielle (précision seule) sans analyse des priorités ni du temps de traitement." },
+            { label: "Satisfaisant", ratio: 0.75, desc: "Précision de détection, cohérence des priorités et temps de traitement évalués." },
+            { label: "Exemplaire", ratio: 1, desc: "Protocole rigoureux, analyse critique des limites, compromis qualité/latence clairement discuté." }
+          ]
+        },
+        {
+          criterionId: "c5",
+          levels: [
+            { label: "Insuffisant", ratio: 0.25, desc: "Interface absente ou non fonctionnelle ; livrables incomplets ou mal nommés." },
+            { label: "En cours", ratio: 0.5, desc: "Tableau de bord minimal sans étape claire de validation humaine ; rapport succinct." },
+            { label: "Satisfaisant", ratio: 0.75, desc: "Tableau de bord lisible avec validation humaine intégrée et livrables conformes." },
+            { label: "Exemplaire", ratio: 1, desc: "Interface soignée et intuitive, boucle de validation humaine explicite, documentation et dépôt irréprochables." }
+          ]
+        }
+      ],
+      namingRules: {
+        prefix: "SUPCOM_2ING_P4_",
+        deliverables: [
+          { label: "Rapport final (PDF)", suffix: "RAPPORT", ext: ".pdf" },
+          { label: "Code source & notebooks LangGraph (ZIP)", suffix: "CODE_LANGGRAPH", ext: ".zip" },
+          { label: "Présentation / Démo (PDF ou MP4)", suffix: "PRESENTATION_DEMO", ext: ".pdf" },
+          { label: "Exemples de cartes & rapports générés (ZIP)", suffix: "CARTES_RAPPORTS", ext: ".zip" }
+        ]
+      },
+      checklist: [
+        { id: "chk-1", text: "Les datasets xBD et Sen1Floods11 sont correctement documentés et prétraités (sans fuite de données)." },
+        { id: "chk-2", text: "SAM 2 et les modèles de segmentation spécialisés détectent les bâtiments endommagés et les zones inondées." },
+        { id: "chk-3", text: "Les 5 agents (perception, géospatial, évaluation, décisionnel, synthèse) sont orchestrés via LangGraph." },
+        { id: "chk-4", text: "L'intégration VLM produit des interprétations multimodales cohérentes et les recommandations incluent une étape de validation humaine." },
+        { id: "chk-5", text: "Les métriques d'évaluation (précision de détection, cohérence des priorités, temps de traitement) et le tableau de bord fonctionnent." },
+        { id: "chk-6", text: "Tous les fichiers respectent la convention SUPCOM_2ING_P4_... et sont bien déposés dans le dossier Google Drive partagé." }
+      ]
+    };
+
+    const TABS = [
+      { id: "presentation", label: "Présentation" },
+      { id: "echeances", label: "Échéances" },
+      { id: "bareme", label: "Barème et Grille" },
+      { id: "depot", label: "Dépôt et Compte à rebours" }
+    ];
+
+    const CHECKLIST_STORAGE_KEY = "supcom_2ing_p4_checklist_v1";
+
+    /* ==========================================================================
+       UTILITAIRES
+       ========================================================================== */
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.__supcomToastTimer);
+      window.__supcomToastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg || "Copié dans le presse-papiers.");
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg || "Copié dans le presse-papiers.");
+      } catch (err) {
+        showToast("Copie automatique indisponible.");
+      }
+    }
+
+    function validateHttpUrl(rawUrl) {
+      if (typeof rawUrl !== "string") return "";
+      const trimmed = rawUrl.trim();
+      if (!trimmed) return "";
+      try {
+        const parsed = new URL(trimmed);
+        return (parsed.protocol === "http:" || parsed.protocol === "https:") ? trimmed : "";
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function sanitizeTeamName(raw) {
+      const cleaned = String(raw || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      return cleaned || "EQUIPE";
+    }
+
+    function formatScore(num) {
+      const rounded = Math.round(num * 100) / 100;
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(".", ",");
+    }
+
+    /* ==========================================================================
+       EN-TÊTE, ONGLETS & PIED DE PAGE
+       ========================================================================== */
+    function renderHeader() {
+      const header = document.getElementById("site-header");
+      header.innerHTML = `
+        <div class="container">
+          <div class="header-top">
+            <div class="brand-group">
+              <div class="institution-wordmark">${escapeHtml(CONFIG.institution)}</div>
+              <div class="institution-full">${escapeHtml(CONFIG.institutionFull)}</div>
+              <div class="header-badges">
+                <span class="badge-sobre badge-red">${escapeHtml(CONFIG.level)}</span>
+                <span class="badge-sobre badge-outline">${escapeHtml(CONFIG.projectLabel)}</span>
+              </div>
+            </div>
+            <button type="button" class="btn-quick-deposit" id="btn-header-deposit">
+              Accéder au dépôt &rarr;
+            </button>
+          </div>
+          <h1 class="hero-title">${escapeHtml(CONFIG.title)}</h1>
+          <p class="hero-summary">${escapeHtml(CONFIG.shortSummary)}</p>
+          <div class="meta-strip">
+            <div class="meta-item"><strong>Date limite :</strong>Avant le 30 mai 2027</div>
+            <div class="meta-item"><strong>Bases :</strong>xBD &amp; Sen1Floods11</div>
+            <div class="meta-item"><strong>Architecture :</strong>5 agents · LangGraph · SAM 2 · VLM</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btn-header-deposit").addEventListener("click", () => {
+        activateTab("depot", true);
+      });
+    }
+
+    function renderTabsNav() {
+      const tablist = document.getElementById("tablist");
+      tablist.innerHTML = TABS.map((t, idx) => `
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-${t.id}"
+          aria-controls="panel-${t.id}"
+          aria-selected="${idx === 0 ? "true" : "false"}"
+          tabindex="${idx === 0 ? "0" : "-1"}"
+          data-tab-id="${t.id}"
+        >
+          ${escapeHtml(t.label)}
+        </button>
+      `).join("");
+
+      const buttons = Array.from(tablist.querySelectorAll('[role="tab"]'));
+      buttons.forEach((btn, idx) => {
+        btn.addEventListener("click", () => activateTab(btn.dataset.tabId, false));
+        btn.addEventListener("keydown", (e) => {
+          let nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % buttons.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + buttons.length) % buttons.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = buttons.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            activateTab(buttons[nextIdx].dataset.tabId, false);
+            buttons[nextIdx].focus();
+          }
+        });
+      });
+    }
+
+    function activateTab(tabId, scrollToTabs) {
+      document.querySelectorAll('[role="tab"]').forEach((btn) => {
+        const selected = btn.dataset.tabId === tabId;
+        btn.setAttribute("aria-selected", selected ? "true" : "false");
+        btn.setAttribute("tabindex", selected ? "0" : "-1");
+      });
+      document.querySelectorAll('[role="tabpanel"]').forEach((panel) => {
+        panel.hidden = panel.id !== `panel-${tabId}`;
+      });
+      if (scrollToTabs) {
+        const bar = document.querySelector(".tabs-bar");
+        if (bar) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function renderFooter() {
+      const footer = document.getElementById("site-footer");
+      footer.innerHTML = `
+        <div class="container">
+          <p><strong>${escapeHtml(CONFIG.institution)}</strong> — ${escapeHtml(CONFIG.level)} — ${escapeHtml(CONFIG.projectLabel)}</p>
+          <p>Page statique autonome d'information et de cadrage (aucune authentification ni envoi serveur).</p>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       ONGLET 1 : PRÉSENTATION
+       ========================================================================== */
+    function renderPresentation() {
+      const panel = document.getElementById("panel-presentation");
+
+      const datasetsHtml = CONFIG.datasets.map((ds) => `
+        <article class="dataset-card">
+          <span class="dataset-tag">${escapeHtml(ds.category)}</span>
+          <h3>${escapeHtml(ds.name)}</h3>
+          <p>${escapeHtml(ds.description)}</p>
+        </article>
+      `).join("");
+
+      const agentsButtonsHtml = CONFIG.agents.map((ag, idx) => `
+        <button
+          type="button"
+          class="agent-node"
+          data-agent-id="${escapeHtml(ag.id)}"
+          aria-pressed="${idx === 0 ? "true" : "false"}"
+        >
+          <span class="agent-step-badge">${escapeHtml(ag.step)}</span>
+          <span class="agent-node-title">${escapeHtml(ag.name)}</span>
+          <span class="agent-node-hint">${escapeHtml(ag.shortHint)}</span>
+        </button>
+      `).join("");
+
+      const dataCount = CONFIG.methodology.filter((m) => m.phase === "data").length;
+      const agentsCount = CONFIG.methodology.filter((m) => m.phase === "agents").length;
+      const evalCount = CONFIG.methodology.filter((m) => m.phase === "eval").length;
+
+      const methodItemsHtml = CONFIG.methodology.map((m) => `
+        <li class="method-item" data-phase="${escapeHtml(m.phase)}">
+          <span class="method-num" aria-hidden="true">${m.num}</span>
+          <div class="method-body">
+            <div class="method-top">
+              <strong>${escapeHtml(m.title)}</strong>
+              <span class="phase-tag">${escapeHtml(m.phaseLabel)}</span>
+            </div>
+            <p>${escapeHtml(m.detail)}</p>
+          </div>
+        </li>
+      `).join("");
+
+      panel.innerHTML = `
+        <div class="grid-2">
+          <article class="card">
+            <h2 class="section-heading"><span class="accent-bar"></span>1. Contexte</h2>
+            <p>${escapeHtml(CONFIG.context)}</p>
+          </article>
+          <article class="card">
+            <h2 class="section-heading"><span class="accent-bar"></span>2. Objectif du projet</h2>
+            <p>${escapeHtml(CONFIG.objective)}</p>
+          </article>
+        </div>
+
+        <div class="expected-box">
+          <h3>Résultat attendu</h3>
+          <p>${escapeHtml(CONFIG.expectedResult)}</p>
+          <span class="hitl-callout">Validation humaine obligatoire des recommandations d'intervention</span>
+        </div>
+
+        <article class="card">
+          <h2 class="section-heading"><span class="accent-bar"></span>Bases de données mobilisées</h2>
+          <div class="grid-2">${datasetsHtml}</div>
+        </article>
+
+        <article class="card">
+          <h2 class="section-heading"><span class="accent-bar"></span>Architecture interactive : 5 agents orchestrés par LangGraph</h2>
+          <p>Cliquez sur un agent dans le schéma ci-dessous pour inspecter son rôle, ses entrées et ses sorties.</p>
+          <div class="arch-wrapper">
+            <div class="arch-orchestrator-banner">
+              Orchestration LangGraph — État partagé, coordination des tâches et transitions
+            </div>
+            <div class="agents-flow" id="agents-flow">${agentsButtonsHtml}</div>
+            <div class="arch-secondary-flow">
+              <span class="flow-chip">Entrée vision : xBD · Sen1Floods11 · SAM 2</span>
+              <span class="flow-chip">Appui multimodal : VLM (interprétation &amp; synthèse)</span>
+              <span class="flow-chip is-hitl">Sortie : Validation humaine (Human-in-the-Loop)</span>
+            </div>
+          </div>
+          <div class="agent-detail-panel" id="agent-detail-panel" aria-live="polite"></div>
+        </article>
+
+        <article class="card">
+          <h2 class="section-heading"><span class="accent-bar"></span>3. Méthodologie (${CONFIG.methodology.length} étapes)</h2>
+          <div class="filter-bar" role="group" aria-label="Filtrer les étapes méthodologiques">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">Toutes (${CONFIG.methodology.length})</button>
+            <button type="button" class="filter-btn" data-filter="data" aria-pressed="false">Données &amp; Vision (${dataCount})</button>
+            <button type="button" class="filter-btn" data-filter="agents" aria-pressed="false">Multi-agents &amp; IA (${agentsCount})</button>
+            <button type="button" class="filter-btn" data-filter="eval" aria-pressed="false">Évaluation &amp; Interface (${evalCount})</button>
+          </div>
+          <ol class="method-list">${methodItemsHtml}</ol>
+        </article>
+      `;
+
+      // Interactions schéma agents
+      const detailPanel = document.getElementById("agent-detail-panel");
+      const agentBtns = panel.querySelectorAll(".agent-node");
+
+      function showAgentDetail(agentId) {
+        const ag = CONFIG.agents.find((item) => item.id === agentId) || CONFIG.agents[0];
+        agentBtns.forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.agentId === ag.id ? "true" : "false");
+        });
+        detailPanel.innerHTML = `
+          <div class="agent-detail-header">
+            <h3>${escapeHtml(ag.step)} — ${escapeHtml(ag.name)}</h3>
+            <span class="phase-tag">Orchestré par LangGraph</span>
+          </div>
+          <p style="margin:0;"><strong>Rôle :</strong> ${escapeHtml(ag.role)}</p>
+          <div class="agent-io-grid">
+            <div class="agent-io-box">
+              <strong>Entrées</strong>
+              ${escapeHtml(ag.inputs)}
+            </div>
+            <div class="agent-io-box">
+              <strong>Sorties</strong>
+              ${escapeHtml(ag.outputs)}
+            </div>
+          </div>
+        `;
+      }
+
+      agentBtns.forEach((btn) => {
+        btn.addEventListener("click", () => showAgentDetail(btn.dataset.agentId));
+      });
+      showAgentDetail(CONFIG.agents[0].id);
+
+      // Interactions filtres méthodologie
+      const filterBtns = panel.querySelectorAll(".filter-btn");
+      const methodItems = panel.querySelectorAll(".method-item");
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.filter;
+          filterBtns.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+          methodItems.forEach((li) => {
+            li.hidden = mode !== "all" && li.dataset.phase !== mode;
+          });
+        });
+      });
+    }
+
+    /* ==========================================================================
+       ONGLET 2 : ÉCHÉANCES
+       ========================================================================== */
+    function renderTimeline() {
+      const panel = document.getElementById("panel-echeances");
+      const now = Date.now();
+      const startTs = new Date(CONFIG.startDate).getTime();
+      const endTs = new Date(CONFIG.deadline).getTime();
+
+      let pct = 0;
+      let stateText = "Pas encore démarré";
+      if (now >= endTs) {
+        pct = 100;
+        stateText = "Clôturé (100 %)";
+      } else if (now >= startTs) {
+        pct = Math.max(0, Math.min(100, Math.round(((now - startTs) / (endTs - startTs)) * 100)));
+        stateText = `En cours (${pct} %)`;
+      }
+
+      const milestoneRows = CONFIG.milestones.map((m, idx) => {
+        const mEndTs = new Date(`${m.date}T23:59:59+01:00`).getTime();
+        const prevEndTs = idx === 0
+          ? startTs
+          : new Date(`${CONFIG.milestones[idx - 1].date}T23:59:59+01:00`).getTime();
+
+        let statusLabel = "À venir";
+        let statusClass = "status-upcoming";
+        if (now > mEndTs) {
+          statusLabel = "Terminé";
+          statusClass = "status-done";
+        } else if (now >= prevEndTs && now <= mEndTs) {
+          statusLabel = "En cours";
+          statusClass = "status-active";
+        }
+
+        return { ...m, statusLabel, statusClass };
+      });
+
+      const timelineHtml = milestoneRows.map((m) => `
+        <li class="timeline-item ${m.isFinal ? "is-final" : ""}">
+          <span class="timeline-dot" aria-hidden="true"></span>
+          <div class="timeline-meta">
+            <span class="timeline-date">Jalon — ${escapeHtml(m.displayDate)}</span>
+            <span class="status-badge ${m.statusClass}">${escapeHtml(m.statusLabel)}</span>
+          </div>
+          <h3 class="timeline-title">${escapeHtml(m.title)}</h3>
+          <p class="timeline-desc">${escapeHtml(m.deliverable)}</p>
+        </li>
+      `).join("");
+
+      const tableHtml = milestoneRows.map((m) => `
+        <tr>
+          <td style="white-space:nowrap;"><strong>${escapeHtml(m.displayDate)}</strong></td>
+          <td><strong>${escapeHtml(m.title)}</strong></td>
+          <td>${escapeHtml(m.deliverable)}</td>
+          <td style="white-space:nowrap;"><span class="status-badge ${m.statusClass}">${escapeHtml(m.statusLabel)}</span></td>
+        </tr>
+      `).join("");
+
+      panel.innerHTML = `
+        <article class="card">
+          <div class="progress-header">
+            <span>Progression temporelle du Projet 4</span>
+            <span>${escapeHtml(stateText)}</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" style="width: ${pct}%;"></div>
+          </div>
+          <div class="progress-dates">
+            <span>Début : 29 décembre 2026</span>
+            <span>Échéance : ${escapeHtml(CONFIG.deadlineDisplay)}</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2 class="section-heading"><span class="accent-bar"></span>Frise chronologique des 5 jalons</h2>
+          <ol class="timeline">${timelineHtml}</ol>
+        </article>
+
+        <article class="card">
+          <h2 class="section-heading"><span class="accent-bar"></span>Tableau synthétique des jalons et livrables</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date cible</th>
+                  <th>Jalon</th>
+                  <th>Livrables attendus</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>${tableHtml}</tbody>
+            </table>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ==========================================================================
+       ONGLET 3 : BARÈME & GRILLE INTERACTIVE
+       ========================================================================== */
+    function renderRubric() {
+      const panel = document.getElementById("panel-bareme");
+      const totalPts = CONFIG.grading.reduce((sum, g) => sum + g.points, 0);
+
+      const barsHtml = CONFIG.grading.map((g) => {
+        const pct = Math.round((g.points / totalPts) * 100);
+        return `
+          <div>
+            <div class="bar-row-head">
+              <span><strong>${escapeHtml(g.label)}</strong></span>
+              <span class="bar-row-pts">${g.points} / ${totalPts} pts (${pct} %)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const summaryRowsHtml = CONFIG.grading.map((g) => {
+        const pct = Math.round((g.points / totalPts) * 100);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(g.label)}</strong></td>
+            <td class="num-col">${g.points} pts</td>
+            <td class="num-col">${pct} %</td>
+          </tr>
+        `;
+      }).join("");
+
+      const matrixRowsHtml = CONFIG.grading.map((g) => {
+        const rub = CONFIG.rubric.find((r) => r.criterionId === g.id);
+        const cells = rub.levels.map((lvl, lIdx) => {
+          const scoreVal = g.points * lvl.ratio;
+          return `
+            <td class="rubric-cell">
+              <button
+                type="button"
+                class="rubric-btn"
+                data-crit-id="${escapeHtml(g.id)}"
+                data-score="${scoreVal}"
+                data-lvl-idx="${lIdx}"
+                aria-pressed="false"
+              >
+                <div>${escapeHtml(lvl.desc)}</div>
+                <span class="rubric-btn-pts">${formatScore(scoreVal)} / ${g.points} pts</span>
+              </button>
+            </td>
+          `;
+        }).join("");
+
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(g.label)}</strong>
+              <div style="font-size:0.8rem;font-weight:700;color:var(--red);margin-top:0.25rem;">Max : ${g.points} pts</div>
+            </td>
+            ${cells}
+          </tr>
+        `;
+      }).join("");
+
+      panel.innerHTML = `
+        <article class="card">
+          <h2 class="section-heading"><span class="accent-bar"></span>Répartition du barème (Total : ${totalPts} / ${totalPts} pts)</h2>
+          <div class="bars-list">${barsHtml}</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Critère d'évaluation</th>
+                  <th class="num-col">Points</th>
+                  <th class="num-col">Part</th>
+                </tr>
+              </thead>
+              <tbody>${summaryRowsHtml}</tbody>
+              <tfoot>
+                <tr>
+                  <td>Total vérifié dynamiquement</td>
+                  <td class="num-col">${totalPts} / ${totalPts} pts</td>
+                  <td class="num-col">100 %</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2 class="section-heading"><span class="accent-bar"></span>Grille matricielle interactive (auto-évaluation locale)</h2>
+          <div class="sim-banner">
+            <div>
+              <div style="font-weight:700;color:var(--navy);">Note estimée (simulateur étudiant)</div>
+              <div style="font-size:0.84rem;color:var(--text-muted);">Cliquez sur une cellule de chaque ligne. Ce calcul reste strictement local à votre navigateur.</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.85rem;flex-wrap:wrap;">
+              <div class="sim-score-display"><span id="sim-total">0</span> / ${totalPts}</div>
+              <button type="button" class="btn-secondary" id="btn-sim-reset">Réinitialiser</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="min-width:210px;">Critère</th>
+                  <th class="lvl-head-0" style="min-width:170px;">Insuffisant (25 %)</th>
+                  <th class="lvl-head-1" style="min-width:170px;">En cours (50 %)</th>
+                  <th class="lvl-head-2" style="min-width:170px;">Satisfaisant (75 %)</th>
+                  <th class="lvl-head-3" style="min-width:170px;">Exemplaire (100 %)</th>
+                </tr>
+              </thead>
+              <tbody>${matrixRowsHtml}</tbody>
+            </table>
+          </div>
+        </article>
+      `;
+
+      const selections = {};
+      const totalEl = document.getElementById("sim-total");
+      const allBtns = panel.querySelectorAll(".rubric-btn");
+
+      function updateSimScore() {
+        const sum = Object.values(selections).reduce((acc, v) => acc + v, 0);
+        totalEl.textContent = formatScore(sum);
+      }
+
+      allBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cid = btn.dataset.critId;
+          const isAlready = btn.getAttribute("aria-pressed") === "true";
+
+          panel.querySelectorAll(`.rubric-btn[data-crit-id="${cid}"]`).forEach((b) => {
+            b.setAttribute("aria-pressed", "false");
+          });
+
+          if (isAlready) {
+            delete selections[cid];
+          } else {
+            btn.setAttribute("aria-pressed", "true");
+            selections[cid] = parseFloat(btn.dataset.score);
+          }
+          updateSimScore();
+        });
+      });
+
+      document.getElementById("btn-sim-reset").addEventListener("click", () => {
+        Object.keys(selections).forEach((k) => delete selections[k]);
+        allBtns.forEach((b) => b.setAttribute("aria-pressed", "false"));
+        updateSimScore();
+        showToast("Simulateur d'auto-évaluation réinitialisé.");
+      });
+    }
+
+    /* ==========================================================================
+       ONGLET 4 : DÉPÔT & COMPTE À REBOURS
+       ========================================================================== */
+    function renderDepositTab() {
+      const panel = document.getElementById("panel-depot");
+      const safeUrl = validateHttpUrl(CONFIG.depositUrl);
+      const hasValidUrl = Boolean(safeUrl);
+      const isClosedNow = Date.now() >= new Date(CONFIG.deadline).getTime();
+
+      const depositBlockHtml = hasValidUrl
+        ? `
+          <div class="url-display">${escapeHtml(safeUrl)}</div>
+          <div class="btn-row">
+            <a
+              href="${escapeHtml(safeUrl)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary ${isClosedNow ? "is-late" : ""}"
+              id="btn-open-drive"
+            >
+              ${isClosedNow ? "Ouvrir le dossier Google Drive (hors délai)" : "Ouvrir le dossier Google Drive"}
+            </a>
+            <button type="button" class="btn-secondary" id="btn-copy-drive">
+              Copier le lien
+            </button>
+          </div>
+          <p class="static-note">Aucun téléversement direct ni authentification n'est géré par cette page statique : déposez vos fichiers directement dans le dossier Google Drive partagé.</p>
+        `
+        : `
+          <div class="alert-box" role="alert">
+            Aucun lien de dépôt configuré — contactez l'encadrant
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" disabled>
+              Ouvrir le dossier Google Drive (indisponible)
+            </button>
+          </div>
+        `;
+
+      panel.innerHTML = `
+        <div class="countdown-box" id="countdown-box">
+          <span class="countdown-pill" id="countdown-pill">Dépôt ouvert</span>
+          <h2 class="countdown-title" id="countdown-title">Temps restant avant la date limite</h2>
+          <div class="countdown-grid" id="countdown-grid">
+            <div class="cd-unit">
+              <span class="cd-value" id="cd-days">00</span>
+              <span class="cd-label">Jours</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-value" id="cd-hours">00</span>
+              <span class="cd-label">Heures</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-value" id="cd-minutes">00</span>
+              <span class="cd-label">Minutes</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-value" id="cd-seconds">00</span>
+              <span class="cd-label">Secondes</span>
+            </div>
+          </div>
+          <div class="closed-message" id="closed-message" hidden>
+            Clôturé — La date limite de dépôt (29 mai 2027 à 23h59, heure de Tunis) est dépassée.
+          </div>
+          <p class="countdown-note" id="countdown-note">${escapeHtml(CONFIG.deadlineDisplay)}</p>
+        </div>
+
+        <article class="card">
+          <h2 class="section-heading"><span class="accent-bar"></span>Dossier de dépôt Google Drive</h2>
+          ${depositBlockHtml}
+        </article>
+
+        <article class="card">
+          <h2 class="section-heading"><span class="accent-bar"></span>Générateur de noms de fichiers</h2>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="team-input">Nom de l'équipe / binôme</label>
+              <input
+                type="text"
+                id="team-input"
+                class="text-input"
+                placeholder="Ex : Équipe Alpha / Ben Ali & Trabelsi"
+                autocomplete="off"
+              >
+            </div>
+          </div>
+          <div class="file-list" id="generated-files"></div>
+        </article>
+
+        <article class="card">
+          <h2 class="section-heading"><span class="accent-bar"></span>Checklist avant dépôt (${CONFIG.checklist.length} vérifications)</h2>
+          <div class="progress-track" role="progressbar" id="chk-bar-wrap" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" id="chk-bar-fill" style="width: 0%;"></div>
+          </div>
+          <ul class="checklist" id="checklist-list"></ul>
+          <div class="checklist-footer">
+            <span id="chk-status">0 / ${CONFIG.checklist.length} éléments vérifiés</span>
+            <button type="button" class="btn-secondary" id="btn-chk-reset">Réinitialiser</button>
+          </div>
+        </article>
+      `;
+
+      if (hasValidUrl) {
+        document.getElementById("btn-copy-drive").addEventListener("click", () => {
+          copyText(safeUrl, "Lien Google Drive copié !");
+        });
+      }
+
+      initFileNamingGenerator();
+      initChecklist();
+      startCountdown();
+    }
+
+    function initFileNamingGenerator() {
+      const input = document.getElementById("team-input");
+      const container = document.getElementById("generated-files");
+
+      function updateNames() {
+        const teamToken = sanitizeTeamName(input.value);
+        container.innerHTML = CONFIG.namingRules.deliverables.map((d) => {
+          const filename = `${CONFIG.namingRules.prefix}${teamToken}_${d.suffix}${d.ext}`;
+          return `
+            <div class="file-row">
+              <div>
+                <div class="file-label">${escapeHtml(d.label)}</div>
+                <code class="file-code">${escapeHtml(filename)}</code>
+              </div>
+              <button type="button" class="btn-copy-xs" data-copy="${escapeHtml(filename)}">Copier</button>
+            </div>
+          `;
+        }).join("");
+
+        container.querySelectorAll(".btn-copy-xs").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            copyText(btn.dataset.copy, `Nom copié : ${btn.dataset.copy}`);
+          });
+        });
+      }
+
+      input.addEventListener("input", updateNames);
+      updateNames();
+    }
+
+    function initChecklist() {
+      const listEl = document.getElementById("checklist-list");
+      const statusEl = document.getElementById("chk-status");
+      const barFill = document.getElementById("chk-bar-fill");
+      const barWrap = document.getElementById("chk-bar-wrap");
+      const resetBtn = document.getElementById("btn-chk-reset");
+
+      let state = {};
+      try {
+        const stored = localStorage.getItem(CHECKLIST_STORAGE_KEY);
+        if (stored) state = JSON.parse(stored) || {};
+      } catch (err) {
+        state = {};
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // localStorage bloqué ou indisponible
+        }
+      }
+
+      function renderItems() {
+        let done = 0;
+        listEl.innerHTML = CONFIG.checklist.map((item) => {
+          const checked = Boolean(state[item.id]);
+          if (checked) done++;
+          return `
+            <li class="checklist-item ${checked ? "is-checked" : ""}">
+              <input type="checkbox" id="${escapeHtml(item.id)}" ${checked ? "checked" : ""}>
+              <label for="${escapeHtml(item.id)}">${escapeHtml(item.text)}</label>
+            </li>
+          `;
+        }).join("");
+
+        const pct = CONFIG.checklist.length > 0 ? Math.round((done / CONFIG.checklist.length) * 100) : 0;
+        statusEl.textContent = `${done} / ${CONFIG.checklist.length} éléments vérifiés (${pct} %)`;
+        barFill.style.width = `${pct}%`;
+        barWrap.setAttribute("aria-valuenow", String(pct));
+
+        listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          cb.addEventListener("change", () => {
+            state[cb.id] = cb.checked;
+            persist();
+            renderItems();
+          });
+        });
+      }
+
+      resetBtn.addEventListener("click", () => {
+        state = {};
+        persist();
+        renderItems();
+        showToast("Checklist réinitialisée.");
+      });
+
+      renderItems();
+    }
+
+    function startCountdown() {
+      const box = document.getElementById("countdown-box");
+      const pill = document.getElementById("countdown-pill");
+      const title = document.getElementById("countdown-title");
+      const grid = document.getElementById("countdown-grid");
+      const closedMsg = document.getElementById("closed-message");
+      const note = document.getElementById("countdown-note");
+
+      const elD = document.getElementById("cd-days");
+      const elH = document.getElementById("cd-hours");
+      const elM = document.getElementById("cd-minutes");
+      const elS = document.getElementById("cd-seconds");
+
+      const deadlineTs = new Date(CONFIG.deadline).getTime();
+
+      function tick() {
+        const diff = deadlineTs - Date.now();
+        if (diff <= 0) {
+          box.classList.add("is-closed");
+          pill.textContent = "Clôturé";
+          title.textContent = "Date limite dépassée";
+          grid.hidden = true;
+          closedMsg.hidden = false;
+          note.textContent = "Toute soumission effectuée après cette date sera considérée hors délai.";
+
+          const driveBtn = document.getElementById("btn-open-drive");
+          if (driveBtn) {
+            driveBtn.classList.add("is-late");
+            driveBtn.textContent = "Ouvrir le dossier Google Drive (hors délai)";
+          }
+
+          clearInterval(window.__supcomCdTimer);
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        elD.textContent = String(days).padStart(2, "0");
+        elH.textContent = String(hours).padStart(2, "0");
+        elM.textContent = String(minutes).padStart(2, "0");
+        elS.textContent = String(seconds).padStart(2, "0");
+      }
+
+      tick();
+      clearInterval(window.__supcomCdTimer);
+      window.__supcomCdTimer = setInterval(tick, 1000);
+    }
+
+    /* ==========================================================================
+       INITIALISATION
+       ========================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      renderHeader();
+      renderTabsNav();
+      renderPresentation();
+      renderTimeline();
+      renderRubric();
+      renderDepositTab();
+      renderFooter();
+    });
+  </script>
+</body>
+</html>
